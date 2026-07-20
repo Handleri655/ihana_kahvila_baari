@@ -1,15 +1,27 @@
+import {
+  getStoredLang,
+  setStoredLang,
+  t,
+  type Lang,
+  type TranslationKey,
+} from "./i18n";
+
 const header = document.querySelector<HTMLElement>("[data-header]");
 const navToggle = document.querySelector<HTMLButtonElement>("[data-nav-toggle]");
 const mobileNav = document.querySelector<HTMLElement>("[data-mobile-nav]");
 const yearEl = document.querySelector<HTMLElement>("[data-year]");
+const isEventsPage = document.body.classList.contains("page-inner");
 
 if (yearEl) {
   yearEl.textContent = String(new Date().getFullYear());
 }
 
+let currentLang: Lang = getStoredLang();
+let updateReviewDotLabels: ((lang: Lang) => void) | undefined;
+
 const setHeaderState = () => {
   if (!header) return;
-  if (document.body.classList.contains("page-inner")) {
+  if (isEventsPage) {
     header.classList.add("is-scrolled");
     return;
   }
@@ -23,6 +35,7 @@ const closeMobileNav = () => {
   if (!header || !navToggle || !mobileNav) return;
   header.classList.remove("nav-open");
   navToggle.setAttribute("aria-expanded", "false");
+  navToggle.setAttribute("aria-label", t(currentLang, "nav.open"));
   mobileNav.hidden = true;
 };
 
@@ -30,6 +43,10 @@ navToggle?.addEventListener("click", () => {
   if (!header || !mobileNav) return;
   const open = header.classList.toggle("nav-open");
   navToggle.setAttribute("aria-expanded", String(open));
+  navToggle.setAttribute(
+    "aria-label",
+    t(currentLang, open ? "nav.close" : "nav.open"),
+  );
   mobileNav.hidden = !open;
 });
 
@@ -60,17 +77,76 @@ if ("IntersectionObserver" in window) {
   revealItems.forEach((item) => item.classList.add("is-visible"));
 }
 
-// Stagger hero content on load
 window.requestAnimationFrame(() => {
   document.querySelectorAll<HTMLElement>(".hero [data-reveal]").forEach((el, i) => {
     window.setTimeout(() => el.classList.add("is-visible"), 120 + i * 140);
   });
 
-  if (document.body.classList.contains("page-inner")) {
+  if (isEventsPage) {
     document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el, i) => {
       window.setTimeout(() => el.classList.add("is-visible"), 80 + i * 90);
     });
   }
+});
+
+const applyLanguage = (lang: Lang) => {
+  currentLang = lang;
+  setStoredLang(lang);
+  document.documentElement.lang = lang;
+
+  const titleKey = isEventsPage ? "meta.eventsTitle" : "meta.title";
+  const descKey = isEventsPage ? "meta.eventsDescription" : "meta.description";
+  document.title = t(lang, titleKey);
+
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta) meta.setAttribute("content", t(lang, descKey));
+
+  document.querySelectorAll<HTMLElement>("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n as TranslationKey | undefined;
+    if (!key) return;
+    el.textContent = t(lang, key);
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-i18n-html]").forEach((el) => {
+    const key = el.dataset.i18nHtml as TranslationKey | undefined;
+    if (!key) return;
+    el.innerHTML = t(lang, key);
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-i18n-aria]").forEach((el) => {
+    const key = el.dataset.i18nAria as TranslationKey | undefined;
+    if (!key) return;
+    el.setAttribute("aria-label", t(lang, key));
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-i18n-title]").forEach((el) => {
+    const key = el.dataset.i18nTitle as TranslationKey | undefined;
+    if (!key) return;
+    el.setAttribute("title", t(lang, key));
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-lang]").forEach((btn) => {
+    const active = btn.dataset.lang === lang;
+    btn.setAttribute("aria-pressed", String(active));
+    btn.classList.toggle("is-active", active);
+  });
+
+  if (navToggle) {
+    const open = header?.classList.contains("nav-open");
+    navToggle.setAttribute(
+      "aria-label",
+      t(lang, open ? "nav.close" : "nav.open"),
+    );
+  }
+
+  updateReviewDotLabels?.(lang);
+};
+
+document.querySelectorAll<HTMLButtonElement>("[data-lang]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const lang = btn.dataset.lang;
+    if (lang === "fi" || lang === "en") applyLanguage(lang);
+  });
 });
 
 const initReviewsCarousel = () => {
@@ -93,11 +169,18 @@ const initReviewsCarousel = () => {
     btn.type = "button";
     btn.className = "reviews-dot";
     btn.setAttribute("role", "tab");
-    btn.setAttribute("aria-label", `Arvostelu ${i + 1}`);
+    btn.dataset.reviewIndex = String(i + 1);
+    btn.setAttribute("aria-label", t(currentLang, "reviews.dot", { n: i + 1 }));
     btn.addEventListener("click", () => goTo(i, true));
     dotsWrap.append(btn);
     return btn;
   });
+
+  updateReviewDotLabels = (lang: Lang) => {
+    dots.forEach((dot, i) => {
+      dot.setAttribute("aria-label", t(lang, "reviews.dot", { n: i + 1 }));
+    });
+  };
 
   const render = () => {
     track.style.transform = `translateX(-${index * 100}%)`;
@@ -162,3 +245,4 @@ const initReviewsCarousel = () => {
 };
 
 initReviewsCarousel();
+applyLanguage(currentLang);

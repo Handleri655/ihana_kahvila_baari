@@ -267,7 +267,8 @@ button {
 .site-header.is-scrolled .logo-sub,
 .site-header.is-scrolled .nav a,
 .site-header.is-scrolled .header-cta,
-.site-header.is-scrolled .header-social a {
+.site-header.is-scrolled .header-social a,
+.site-header.is-scrolled .lang-btn {
   color: var(--ink);
 }
 
@@ -293,6 +294,67 @@ button {
   margin-left: auto;
 }
 
+.header-end {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-left: auto;
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgba(250, 246, 239, 0.16);
+}
+
+.lang-btn {
+  min-width: 2.35rem;
+  height: 2rem;
+  padding: 0 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--hero-ink);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition:
+    background 0.25s var(--ease),
+    color 0.25s var(--ease),
+    opacity 0.25s var(--ease);
+}
+
+.lang-btn:hover {
+  opacity: 0.85;
+}
+
+.lang-btn.is-active {
+  background: rgba(250, 246, 239, 0.92);
+  color: var(--ink);
+  opacity: 1;
+}
+
+.site-header.is-scrolled .lang-switch,
+.page-inner .lang-switch {
+  background: rgba(42, 33, 24, 0.08);
+}
+
+.site-header.is-scrolled .lang-btn,
+.page-inner .lang-btn {
+  color: var(--ink);
+}
+
+.site-header.is-scrolled .lang-btn.is-active,
+.page-inner .lang-btn.is-active {
+  background: var(--ink);
+  color: var(--hero-ink);
+}
+
 .nav a,
 .header-cta {
   color: var(--hero-ink);
@@ -315,7 +377,6 @@ button {
 }
 
 .nav-toggle {
-  margin-left: auto;
   width: 2.75rem;
   height: 2.75rem;
   border: 0;
@@ -1169,6 +1230,10 @@ button {
   .nav,
   .header-cta {
     display: flex;
+  }
+
+  .header-end {
+    margin-left: 0;
   }
 
   .nav-toggle,
